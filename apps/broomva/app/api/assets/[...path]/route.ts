@@ -1,5 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 
+export const maxDuration = 15;
+
 /**
  * GET /api/assets/[...path]
  *

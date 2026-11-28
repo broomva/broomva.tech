@@ -44,7 +44,6 @@ const PUBLIC_API_PREFIXES = [
   // Legacy /api/assets/* redirects to the public/ CDN path. It stays public
   // so an old media URL is not sent to /login before the redirect.
   "/api/assets",
-  "/api/debug",
   // Infra health probes (e.g. /api/health/redis): status-only JSON (no
   // secrets), polled by dogfood / uptime checks from terminals with no
   // session cookie. Must not 307→/login or external probes can't read it.
