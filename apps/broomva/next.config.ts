@@ -37,30 +37,10 @@ const nextConfig: NextConfig = {
       // so we serve the JWKS from `/api/auth/jwks` and rewrite the
       // canonical `.json` URL in.
       { source: "/api/auth/jwks.json", destination: "/api/auth/jwks" },
-      // Media is no longer committed under public/ — it lives in Lago and is
-      // served by /api/assets/[...path] (see route.ts). The rewrites below
-      // make legacy /images/writing/* and /audio/writing/* URLs in the
-      // content corpus continue to resolve transparently.
-      {
-        source: "/images/writing/:path*",
-        destination: "/api/assets/images/writing/:path*",
-      },
-      {
-        source: "/images/projects/:path*",
-        destination: "/api/assets/images/projects/:path*",
-      },
-      {
-        source: "/audio/writing/:path*",
-        destination: "/api/assets/audio/writing/:path*",
-      },
-      {
-        source: "/audio/projects/:path*",
-        destination: "/api/assets/audio/projects/:path*",
-      },
-      {
-        source: "/video/:path*",
-        destination: "/api/assets/video/:path*",
-      },
+      // Blog media is committed under public/ and served by the Vercel CDN at
+      // /images/..., /audio/..., and /video/.... Do not rewrite those paths
+      // to /api/assets — a rewrite would send them through a function instead
+      // of the CDN, and that function used to proxy the retired Lago service.
     ];
   },
 
@@ -113,32 +93,27 @@ const nextConfig: NextConfig = {
         headers: agentWorkspacesFrameHeaders,
       },
       {
-        // Path-level cache: short and revalidatable, because /images/:path*
-        // is rewritten to /api/assets/images/:path* which returns a 302 to a
-        // content-addressed Lago blob URL. If we marked these responses
-        // `immutable, max-age=1y` (the previous behaviour), any transient
-        // failure response — e.g. an auth proxy 307→/login during a
-        // migration — would be pinned in every visitor's browser cache for
-        // a year. The blob URL it redirects to is itself immutable, so the
-        // long-lived caching belongs on the blob, not on this redirect.
+        // Static file response served by the Vercel CDN from public/.
+        // A day of fresh cache plus a week of stale-while-revalidate keeps
+        // large media on the CDN. The URL is not content-hashed, so this is
+        // revalidatable rather than immutable: replacing a file in a later
+        // deploy can update. The proxy matcher skips these extensions, so an
+        // auth redirect is not what gets cached.
         source: "/images/:path*",
         headers: [
           {
             key: "Cache-Control",
-            value: "public, max-age=3600, must-revalidate",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
           },
         ],
       },
       {
-        // Same reasoning as /images/:path* above. The audio narration files
-        // are large (10+ MB), so we still want the eventual blob URL cached
-        // aggressively — but that caching lives on the blob response itself,
-        // not on this path-level redirect.
+        // Narration files are large (10+ MB). Same CDN policy as images.
         source: "/audio/:path*",
         headers: [
           {
             key: "Cache-Control",
-            value: "public, max-age=3600, must-revalidate",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
           },
         ],
       },
@@ -148,7 +123,7 @@ const nextConfig: NextConfig = {
         headers: [
           {
             key: "Cache-Control",
-            value: "public, max-age=3600, must-revalidate",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
           },
         ],
       },
@@ -161,7 +136,10 @@ const nextConfig: NextConfig = {
   },
 
   outputFileTracingExcludes: {
-    "*": ["./public/audio/**", "./public/images/**"],
+    // Keep blog media out of every serverless bundle. Vercel still deploys
+    // public/ as static CDN assets; tracing would copy hundreds of MiB of
+    // audio, images, and video into each function.
+    "*": ["./public/audio/**", "./public/images/**", "./public/video/**"],
   },
   // /api/ask (the "Ask Carlos" double, BRO-3994) reads the build-generated
   // public/agent-knowledge.json from disk (lib/twin/knowledge.ts). The file

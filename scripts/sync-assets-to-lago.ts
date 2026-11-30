@@ -1,10 +1,15 @@
 #!/usr/bin/env bun
 /**
- * sync-assets-to-lago.ts — Upload site assets to Lago for self-delivery network.
+ * sync-assets-to-lago.ts — manual upload of site assets to a Lago session.
+ *
+ * Blog media is no longer delivered this way. Files under
+ * apps/broomva/public/ are committed and served by the Vercel CDN, and CI
+ * does not run this script. LAGO_URL remains the memory-vault endpoint for
+ * other features. The uploader remains for a manual sync if a Lago session
+ * is still up.
  *
  * Uploads /public/images/writing/ and /public/audio/writing/ as files
- * to the site-assets:public Lago session. Once uploaded, the asset proxy
- * at /api/assets/[...path] can serve them via content-addressed blobs.
+ * to the site-assets:public Lago session.
  *
  * Usage:
  *   bun scripts/sync-assets-to-lago.ts

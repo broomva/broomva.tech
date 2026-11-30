@@ -57,13 +57,8 @@
 public/search-index.json
 public/agent-knowledge.json
 
-# Media assets — served via /api/assets/[...path] from Lago,
-# uploaded by scripts/sync-assets-to-lago.ts. Never commit binaries here.
-public/images/writing/
-public/images/projects/
-public/audio/writing/
-public/audio/projects/
-public/video/
+# Blog media under public/images, public/audio, and public/video is committed
+# and served by the Vercel CDN. Do not ignore those trees.
 
 # Lago/aiOS lakebase state
 .lago/
