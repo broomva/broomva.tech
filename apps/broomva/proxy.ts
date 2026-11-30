@@ -41,6 +41,8 @@ const PUBLIC_API_PREFIXES = [
   "/api/search",
   "/api/llms",
   "/api/prompts",
+  // Legacy /api/assets/* redirects to the public/ CDN path. It stays public
+  // so an old media URL is not sent to /login before the redirect.
   "/api/assets",
   "/api/debug",
   // Infra health probes (e.g. /api/health/redis): status-only JSON (no
@@ -461,10 +463,9 @@ export const config = {
   matcher: [
     // Skip the proxy for static assets and build artifacts. The extension
     // list intentionally includes audio (mp3/wav/m4a) and video (mp4/webm/ogg)
-    // because those resources are public — they were originally served as
-    // committed static files under public/, and after the Lago migration
-    // (apps/broomva/app/api/assets) they need to keep bypassing auth so the
-    // /audio/* and /video/* rewrites in next.config.ts can reach /api/assets.
+    // because those resources are public: they are committed under public/
+    // and served by the Vercel CDN. The matcher must not send them through
+    // the auth proxy.
     "/((?!_next/static|_next/image|favicon.ico|opengraph-image|manifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|json|webmanifest|txt|mp4|webm|ogg|mp3|wav|m4a|pdf)$).*)",
   ],
 };

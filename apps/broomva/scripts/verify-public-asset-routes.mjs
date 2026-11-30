@@ -13,9 +13,11 @@
  * What this script does:
  *   1. Hit a curated list of public asset URLs against the configured base
  *      URL (https://broomva.tech by default, override with TARGET_BASE_URL).
- *   2. Assert the response is either a final 2xx OR a 30x to api.lago.arcan.la
- *      / a Vercel image-optimization URL. Anything that lands on `/login`,
- *      a 4xx, or a 5xx fails the check.
+ *   2. Assert the response is a final 2xx (Vercel CDN serving public/) or a
+ *      30x that is not an auth redirect. Anything that lands on `/login`,
+ *      a 4xx, or a 5xx fails the check. 302 stays acceptable so this probe
+ *      still passes against production until the CDN cutover is deployed,
+ *      and against the legacy /api/assets redirect afterwards.
  *   3. Print one line per probe so CI logs are obvious to scan.
  *
  * Usage:
@@ -59,12 +61,11 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
  *
  * `expectedStatus` is a function over the integer status: returns true if
  * the response status is acceptable. We accept 200 (cached static / direct
- * serve), 206 (partial range), and 302 (redirect to Lago blob) for media
- * assets; only 200 for API endpoints.
+ * serve), 206 (partial range), and 302 (legacy /api/assets redirect, or the
+ * pre-cutover production response) for media assets; only 200 for API endpoints.
  *
- * Paths reference real assets that have been committed to the content repo
- * AND uploaded to Lago (see scripts/sync-assets-to-lago.ts). If those posts
- * are renamed or deleted, update this list.
+ * Paths reference real assets committed under apps/broomva/public/. If those
+ * posts are renamed or deleted, update this list.
  */
 const PROBES = [
   // — Audio narration: writing + projects, two distinct files —

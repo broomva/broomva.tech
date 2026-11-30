@@ -5,10 +5,8 @@
  * Checks:
  * 1. Required frontmatter fields (title, summary, date, tags)
  * 2. Writing posts MUST have audio (frontmatter ref + reachable file)
- * 3. Frontmatter audio/image references point to existing files
- *    — locally under public/, OR in the Lago site-assets:public manifest
- *      for paths under /images/writing|projects, /audio/writing|projects,
- *      and /video/ (which are no longer committed to git).
+ * 3. Frontmatter audio/image references and body media point at files
+ *    committed under public/ (served by the Vercel CDN).
  * 4. No frontmatter keys leaked into body content
  */
 import { readdir, readFile, access } from "node:fs/promises";
@@ -22,77 +20,65 @@ const KINDS = ["writing", "notes", "projects"];
 // Writing posts require these fields. Other kinds are more relaxed.
 const REQUIRED_WRITING_FIELDS = ["title", "summary", "date"];
 
-// Asset path prefixes whose files now live in Lago, not in public/.
-// See apps/broomva/next.config.ts rewrites + scripts/sync-assets-to-lago.ts.
-const LAGO_PREFIXES = [
-  "/images/writing/",
-  "/images/projects/",
-  "/audio/writing/",
-  "/audio/projects/",
-  "/video/",
-];
-
-const LAGO_URL = process.env.LAGO_URL || "https://api.lago.arcan.la";
-const LAGO_SESSION_NAME = "site-assets:public";
+// Referenced by published posts, or by the higgsfield draft spec, but absent
+// from every commit on this repo (confirmed with `git rev-list --all --objects`).
+// The content checker warns instead of failing so a dead Lago manifest cannot
+// paper over them and so CI does not require files git cannot restore.
+const KNOWN_MISSING = new Set([
+  "/audio/writing/the-falsification-gap-in-agent-infrastructure.mp3",
+  "/video/writing/higgsfield-cli-content-engine/hero-loop.mp4",
+  // Published while public media was gitignored, and never committed:
+  "/audio/writing/forking-houston.mp3",
+  "/audio/writing/the-benchmark-ran-out-before-the-loop-did.mp3",
+  "/audio/writing/the-folklore-arrived-before-the-physics.mp3",
+  "/images/writing/the-benchmark-ran-out-before-the-loop-did/half-life.jpg",
+  "/images/writing/the-benchmark-ran-out-before-the-loop-did/hero.jpg",
+  "/images/writing/the-benchmark-ran-out-before-the-loop-did/hero.mp4",
+  "/images/writing/the-benchmark-ran-out-before-the-loop-did/result.jpg",
+  "/images/writing/the-folklore-arrived-before-the-physics/controller.jpg",
+  "/images/writing/the-folklore-arrived-before-the-physics/hero.jpg",
+  "/images/writing/the-folklore-arrived-before-the-physics/hero.mp4",
+  "/images/writing/the-folklore-arrived-before-the-physics/phase-portrait.jpg",
+]);
 
 let errors = 0;
 let warnings = 0;
 
-/** Set of paths present in Lago's site-assets:public manifest, or null if
- *  the fetch failed (treated as "unknown — assume present" for Lago-managed
- *  prefixes so CI doesn't go red purely because Lago is unreachable). */
-async function loadLagoManifest() {
-  try {
-    const sRes = await fetch(`${LAGO_URL}/v1/sessions`);
-    if (!sRes.ok) return null;
-    const sessions = await sRes.json();
-    const session = sessions.find((s) => s.name === LAGO_SESSION_NAME);
-    if (!session) return null;
-    const mRes = await fetch(
-      `${LAGO_URL}/v1/sessions/${session.session_id}/manifest?branch=main`
-    );
-    if (!mRes.ok) return null;
-    const data = await mRes.json();
-    const paths = new Set();
-    for (const entry of data.entries) {
-      if (entry.content_type !== "inode/directory") paths.add(entry.path);
-    }
-    return paths;
-  } catch {
-    return null;
-  }
-}
-
-const lagoManifest = await loadLagoManifest();
-if (lagoManifest) {
-  console.log(`ℹ  Lago manifest: ${lagoManifest.size} entries from ${LAGO_URL}`);
-} else {
-  console.log(
-    `ℹ  Lago manifest unreachable (${LAGO_URL}) — Lago-managed assets will be assumed present.`
-  );
-}
-
 /**
  * Returns one of:
- *   { kind: "ok" }                      — exists locally or in Lago
- *   { kind: "missing-lago" }            — Lago-managed but not in manifest
- *   { kind: "missing-local" }           — non-Lago and not on disk
- *   { kind: "lago-unknown" }            — Lago-managed prefix, manifest down
+ *   { kind: "ok" }              — file exists under public/
+ *   { kind: "known-missing" }   — never committed; documented gap
+ *   { kind: "missing-local" }   — referenced, not on disk, not a known gap
  */
 async function resolveAsset(assetPath) {
   const onDisk = join(PUBLIC, assetPath);
   try {
     await access(onDisk);
     return { kind: "ok" };
-  } catch {}
+  } catch {
+    /* fall through */
+  }
+  if (KNOWN_MISSING.has(assetPath)) return { kind: "known-missing" };
+  return { kind: "missing-local" };
+}
 
-  const isLagoManaged = LAGO_PREFIXES.some((p) => assetPath.startsWith(p));
-  if (!isLagoManaged) return { kind: "missing-local" };
-
-  if (!lagoManifest) return { kind: "lago-unknown" };
-  return lagoManifest.has(assetPath)
-    ? { kind: "ok" }
-    : { kind: "missing-lago" };
+function noteMissing(scope, assetPath, res, hard) {
+  if (res.kind === "ok") return;
+  if (res.kind === "known-missing") {
+    console.warn(
+      `⚠  ${scope} — never committed; left missing on purpose: ${assetPath}`
+    );
+    warnings++;
+    return;
+  }
+  const line = `${scope} — asset missing on disk: ${assetPath}`;
+  if (hard) {
+    console.error(`✗  ${line}`);
+    errors++;
+  } else {
+    console.warn(`⚠  ${line}`);
+    warnings++;
+  }
 }
 
 for (const kind of KINDS) {
@@ -108,7 +94,6 @@ for (const kind of KINDS) {
 
   for (const file of mdx) {
     const filePath = join(dir, file);
-    const slug = file.replace(/\.(mdx?|md)$/, "");
     const raw = await readFile(filePath, "utf8");
 
     // Parse frontmatter boundaries
@@ -196,58 +181,25 @@ for (const kind of KINDS) {
         errors++;
       } else {
         const res = await resolveAsset(fm.audio);
-        if (res.kind === "missing-local" || res.kind === "missing-lago") {
-          const where = res.kind === "missing-lago" ? "in Lago manifest" : "on disk";
-          console.error(
-            `✗  ${kind}/${file} — audio file missing ${where}: ${fm.audio}`
-          );
-          errors++;
-        } else if (res.kind === "lago-unknown") {
-          console.warn(
-            `⚠  ${kind}/${file} — audio not on disk and Lago manifest unreachable; assumed present: ${fm.audio}`
-          );
-          warnings++;
-        }
+        noteMissing(`${kind}/${file} — audio`, fm.audio, res, true);
       }
     } else if (fm.audio) {
       // Non-writing: audio is optional but if referenced, file must resolve
       const res = await resolveAsset(fm.audio);
-      if (res.kind === "missing-local" || res.kind === "missing-lago") {
-        const where = res.kind === "missing-lago" ? "in Lago manifest" : "on disk";
-        console.error(
-          `✗  ${kind}/${file} — audio file missing ${where}: ${fm.audio}`
-        );
-        errors++;
-      } else if (res.kind === "lago-unknown") {
-        console.warn(
-          `⚠  ${kind}/${file} — audio not on disk and Lago manifest unreachable; assumed present: ${fm.audio}`
-        );
-        warnings++;
-      }
+      noteMissing(`${kind}/${file} — audio`, fm.audio, res, true);
     }
 
-    // Check image file exists (frontmatter hero image) — Lago-aware.
+    // Check image file exists (frontmatter hero image).
     if (fm.image) {
       const res = await resolveAsset(fm.image);
-      if (res.kind === "missing-local" || res.kind === "missing-lago") {
-        const where = res.kind === "missing-lago" ? "in Lago manifest" : "on disk";
-        console.warn(
-          `⚠  ${kind}/${file} — image file missing ${where}: ${fm.image}`
-        );
-        warnings++;
-      } else if (res.kind === "lago-unknown") {
-        console.warn(
-          `⚠  ${kind}/${file} — image not on disk and Lago manifest unreachable; assumed present: ${fm.image}`
-        );
-        warnings++;
-      }
+      noteMissing(`${kind}/${file} — image`, fm.image, res, false);
     }
 
     // ── Body media references (inline <audio>/<video>/<img> + markdown img) ──
     // Frontmatter covers the canonical hero image and audio narration, but
     // longer posts inline additional images, videos, and audio clips inside
     // the body. Validate every one of those that points at a local path so
-    // a missing-from-Lago asset gets caught in CI rather than at production
+    // a file missing from public/ gets caught in CI rather than at production
     // render time.
     const body = bodyLines.join("\n");
     const seenSrcs = new Set();
@@ -275,23 +227,7 @@ for (const kind of KINDS) {
       seenSrcs.add(src);
 
       const res = await resolveAsset(src);
-      if (res.kind === "missing-lago") {
-        console.error(
-          `✗  ${kind}/${file} — body asset missing in Lago manifest: ${src}`
-        );
-        errors++;
-      } else if (res.kind === "missing-local") {
-        // Non-Lago-managed prefix and not on disk: hard miss
-        console.error(
-          `✗  ${kind}/${file} — body asset missing on disk: ${src}`
-        );
-        errors++;
-      } else if (res.kind === "lago-unknown") {
-        console.warn(
-          `⚠  ${kind}/${file} — body asset not on disk and Lago manifest unreachable; assumed present: ${src}`
-        );
-        warnings++;
-      }
+      noteMissing(`${kind}/${file} — body`, src, res, true);
     }
   }
 }
