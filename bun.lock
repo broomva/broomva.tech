@@ -212,52 +212,6 @@
         "typescript": "^5.9.3",
       },
     },
-    "packages/billing": {
-      "name": "@broomva/billing",
-      "version": "0.1.0",
-      "devDependencies": {
-        "@types/node": "^22.0.0",
-        "typescript": "^5.8.0",
-      },
-    },
-    "packages/conformance": {
-      "name": "@broomva/conformance",
-      "version": "0.1.0",
-      "devDependencies": {
-        "@types/node": "^22.0.0",
-        "typescript": "^5.8.0",
-      },
-    },
-    "packages/database": {
-      "name": "@broomva/database",
-      "version": "0.1.0",
-      "dependencies": {
-        "@broomva/billing": "workspace:*",
-        "@broomva/conformance": "workspace:*",
-        "@broomva/deploy": "workspace:*",
-        "@broomva/tenant": "workspace:*",
-        "drizzle-orm": "^0.45.2",
-      },
-    },
-    "packages/deploy": {
-      "name": "@broomva/deploy",
-      "version": "0.1.0",
-      "devDependencies": {
-        "@types/node": "^22.0.0",
-        "typescript": "^5.8.0",
-      },
-    },
-    "packages/lago-client": {
-      "name": "@broomva/lago-client",
-      "version": "0.1.0",
-      "dependencies": {
-        "jose": "^6.0.0",
-      },
-      "devDependencies": {
-        "@types/node": "^22.0.0",
-        "typescript": "^5.8.0",
-      },
-    },
     "packages/life-modules-core": {
       "name": "@broomva/life-modules-core",
       "version": "0.1.0",
@@ -329,14 +283,6 @@
         "typescript": "^5.8.0",
       },
     },
-    "packages/tenant": {
-      "name": "@broomva/tenant",
-      "version": "0.1.0",
-      "devDependencies": {
-        "@types/node": "^22.0.0",
-        "typescript": "^5.8.0",
-      },
-    },
   },
   "patchedDependencies": {
     "@mendable/firecrawl-js@1.29.3": "patches/@mendable%2Ffirecrawl-js@1.29.3.patch",
@@ -367,6 +313,7 @@
     "body-parser": "2.4.0",
     "brace-expansion": "5.0.9",
     "browserslist": "4.28.7",
+    "cross-spawn": "7.1.0",
     "defu": "6.1.7",
     "dompurify": "3.4.17",
     "echarts": "6.1.0",
@@ -402,6 +349,7 @@
       ".": "3.1.4",
     },
     "source-map-js": "1.2.2",
+    "terser": "5.51.3",
     "ua-parser-js": "2.0.10",
     "undici@5.29.0": {
       "@fastify/busboy": "3.2.2",
@@ -414,7 +362,7 @@
     },
     "uuid": "11.1.1",
     "vite": "8.2.4",
-    "ws": "8.21.3",
+    "ws": "8.23.0",
     "zod@>=4 <5": {
       ".": "4.6.6",
     },
@@ -545,17 +493,7 @@
 
     "@bramus/specificity": ["@bramus/specificity@2.4.2", "", { "dependencies": { "css-tree": "^3.0.0" }, "bin": { "specificity": "bin/cli.js" } }, "sha512-ctxtJ/eA+t+6q2++vj5j7FYX3nRu311q1wfYH3xjlLOsczhlhxAg2FWNUXhpGvAw3BWo1xBcvOV6/YLc2r5FJw=="],
 
-    "@broomva/billing": ["@broomva/billing@workspace:packages/billing"],
-
-    "@broomva/conformance": ["@broomva/conformance@workspace:packages/conformance"],
-
-    "@broomva/database": ["@broomva/database@workspace:packages/database"],
-
-    "@broomva/deploy": ["@broomva/deploy@workspace:packages/deploy"],
-
     "@broomva/docs": ["@broomva/docs@workspace:apps/docs"],
-
-    "@broomva/lago-client": ["@broomva/lago-client@workspace:packages/lago-client"],
 
     "@broomva/life-modules-core": ["@broomva/life-modules-core@workspace:packages/life-modules-core"],
 
@@ -566,8 +504,6 @@
     "@broomva/prosopon": ["@broomva/prosopon@workspace:packages/prosopon-ts"],
 
     "@broomva/sentinel-property-ops": ["@broomva/sentinel-property-ops@workspace:packages/sentinel-property-ops"],
-
-    "@broomva/tenant": ["@broomva/tenant@workspace:packages/tenant"],
 
     "@broomva/web": ["@broomva/web@workspace:apps/broomva"],
 
@@ -1919,7 +1855,7 @@
 
     "crelt": ["crelt@1.0.6", "", {}, "sha512-VQ2MBenTq1fWZUH9DJNGti7kKv6EeAuYr3cLwxUWhIu1baTaXh4Ib5W2CqHVqib4/MqbYGJqiL3Zb8GJZr3l4g=="],
 
-    "cross-spawn": ["cross-spawn@7.0.6", "", { "dependencies": { "path-key": "^3.1.0", "shebang-command": "^2.0.0", "which": "^2.0.1" } }, "sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA=="],
+    "cross-spawn": ["cross-spawn@7.1.0", "", { "dependencies": { "path-key": "^3.1.0", "shebang-command": "^2.0.0", "which": "^2.0.1" } }, "sha512-/PHUIV1x/hZLpJN8KmyV2aYkT8pll4RjQ59TmhwkL/9B4HdOtlBQ2pos6iB2cfVRzpGHk3HXlRa8sdVYrPjIYw=="],
 
     "crypt": ["crypt@0.0.2", "", {}, "sha512-mCxBlsHFYh9C+HVpiEacem8FEBnMXgU9gy4zmNC+SXAZNB/1idgp/aulFJ4FgCi7GPEVbfyng092GqL2k2rmow=="],
 
@@ -3119,7 +3055,7 @@
 
     "tar-stream": ["tar-stream@3.1.7", "", { "dependencies": { "b4a": "^1.6.4", "fast-fifo": "^1.2.0", "streamx": "^2.15.0" } }, "sha512-qJj60CXt7IU1Ffyc3NJMjh6EkuCFej46zUqJ4J7pqYlThyd9bO0XBTmcOIhSzZJVWfsLks0+nle/j538YAW9RQ=="],
 
-    "terser": ["terser@5.46.1", "", { "dependencies": { "@jridgewell/source-map": "^0.3.3", "acorn": "^8.15.0", "commander": "^2.20.0", "source-map-support": "~0.5.20" }, "bin": { "terser": "bin/terser" } }, "sha512-vzCjQO/rgUuK9sf8VJZvjqiqiHFaZLnOiimmUuOKODxWL8mm/xua7viT7aqX7dgPY60otQjUotzFMmCB4VdmqQ=="],
+    "terser": ["terser@5.51.3", "", { "dependencies": { "@jridgewell/source-map": "^0.3.3", "acorn": "^8.15.0", "commander": "^2.20.0", "source-map-support": "~0.5.20" }, "bin": { "terser": "bin/terser" } }, "sha512-j5jPZZ6Sz0Eg2unusKhdRzUhUlHXJ3Bw2AkIXyJ6AqajWwihUlZOdJS+KSnZzmtVk6mFGdm3hHg0+M2sgyEz5Q=="],
 
     "terser-webpack-plugin": ["terser-webpack-plugin@5.4.0", "", { "dependencies": { "@jridgewell/trace-mapping": "^0.3.25", "jest-worker": "^27.4.5", "schema-utils": "^4.3.0", "terser": "^5.31.1" }, "peerDependencies": { "webpack": "^5.1.0" } }, "sha512-Bn5vxm48flOIfkdl5CaD2+1CiUVbonWQ3KQPyP7/EuIl9Gbzq/gQFOzaMFUEgVjB1396tcK0SG8XcNJ/2kDH8g=="],
 
@@ -3295,7 +3231,7 @@
 
     "wrappy": ["wrappy@1.0.2", "", {}, "sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ=="],
 
-    "ws": ["ws@8.21.3", "", { "peerDependencies": { "bufferutil": "^4.0.1", "utf-8-validate": ">=5.0.2" }, "optionalPeers": ["bufferutil", "utf-8-validate"] }, "sha512-201TZ/kPWxoPr/OKWjquZR1SWKXcvxdH+e1xrx89b3YbmzLMFCLfnaG1HFIgWzJOEWZ7MvpK++odZufgYR50Rw=="],
+    "ws": ["ws@8.23.0", "", { "peerDependencies": { "bufferutil": "^4.0.1", "utf-8-validate": ">=5.0.2" }, "optionalPeers": ["bufferutil", "utf-8-validate"] }, "sha512-wCkmX8QMOrKjgO8HW2WyDbTSGeqkocxgDzS9iR79rEAexty6/2qzilx3Ag8Tqf9ykop3irLKle0MtVn5qjVnoQ=="],
 
     "xdg-app-paths": ["xdg-app-paths@5.1.0", "", { "dependencies": { "xdg-portable": "^7.0.0" } }, "sha512-RAQ3WkPf4KTU1A8RtFx3gWywzVKe00tfOPFfl2NDGqbIFENQO4kqAJp7mhQjNj/33W5x5hiWWUdyfPq/5SU3QA=="],
 

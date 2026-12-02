@@ -1,5 +1,5 @@
 {
-  "reviewBy": "2026-12-01",
+  "reviewBy": "2026-12-16",
   "exceptions": [
     {
       "package": "@fastify/static",
@@ -138,17 +138,19 @@
       "package": "glob",
       "owner": "security",
       "topologySha256": "3c586d567f97dd8cd8d7ecaa923e929ff6abf91ed4be0c7acb506275f5624334",
-      "rationale": "Reviewed 2026-11-17 (BRO-3835). Copies come from @sentry/bundler-plugin-core and @sentry/bundler-plugins (build-time source-map upload), ultracite (dev lint) and @fastify/static (dev-only Evalite). Patterns and AbortSignals are repository-controlled at build time; no glob is reachable from a request. Absent from the production server bundle and function traces.",
+      "rationale": "Reviewed 2026-11-17 (BRO-3835). Copies come from @sentry/bundler-plugin-core and @sentry/bundler-plugins (build-time source-map upload), ultracite (dev lint) and @fastify/static (dev-only Evalite). Patterns and AbortSignals are repository-controlled at build time; no glob is reachable from a request. Absent from the production server bundle and function traces. GHSA-qxr8-q827-836c (2026-12-02) affects glob 13.0.5 through 14.0.5 and is fixed only in 14.0.6; the installed 13.0.6 copies are required as ^13 by Sentry and ultracite, and ignore patterns stay repository-controlled.",
       "advisories": [
-        "moderate|https://github.com/advisories/GHSA-3g3m-2fjr-6pw4"
+        "moderate|https://github.com/advisories/GHSA-3g3m-2fjr-6pw4",
+        "moderate|https://github.com/advisories/GHSA-qxr8-q827-836c"
       ]
     },
     {
       "package": "minimatch",
       "owner": "security",
       "topologySha256": "881a76147e491aec1323005ddfec6507c058c296f8d08147fef4ac0f62f85cd1",
-      "rationale": "Reviewed 2026-11-17 (BRO-3835). Only the glob 11/13 copies above depend on minimatch 10.2.4 (^10 ranges, so 11.0.1 cannot be forced). Patterns are repository-controlled build and dev globs; no user input reaches pattern expansion. Absent from the production server bundle and function traces.",
+      "rationale": "Reviewed 2026-11-17 (BRO-3835). Only the glob 11/13 copies above depend on minimatch 10.2.4 (^10 ranges, so 11.0.1 cannot be forced). Patterns are repository-controlled build and dev globs; no user input reaches pattern expansion. Absent from the production server bundle and function traces. GHSA-c859-jr93-m5j4 (2026-12-02) is fixed only in minimatch 11.0.8, which those ^10 parents still cannot take. escape() is only reached with the same repository-controlled patterns.",
       "advisories": [
+        "moderate|https://github.com/advisories/GHSA-c859-jr93-m5j4",
         "moderate|https://github.com/advisories/GHSA-g3hv-75wg-m249"
       ]
     }
