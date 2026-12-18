@@ -2,8 +2,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ContentArticle } from "@/components/site/content-article";
 import { PageHero } from "@/components/site/page-hero";
+import { VoiceTwin } from "@/components/site/voice-twin";
+import {
+  estimateReadingTime,
+  getAllSlugs,
+  getContentBySlug,
+} from "@/lib/content";
 import { formatDate } from "@/lib/date";
-import { getAllSlugs, getContentBySlug, estimateReadingTime } from "@/lib/content";
 
 export async function generateStaticParams() {
   const slugs = await getAllSlugs("writing");
@@ -68,6 +73,7 @@ export default async function WritingSlugPage({
         readingTime={readingTime}
         audioSrc={entry.audio}
       />
+      <VoiceTwin key={slug} slug={slug} />
     </main>
   );
 }
