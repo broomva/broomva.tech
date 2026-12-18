@@ -6,6 +6,7 @@ import type { Route } from "next";
 import Link from "next/link";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
+import { VoiceTwin } from "./voice-twin";
 
 /**
  * "Ask Carlos" — the public AI double (BRO-3994). Talks to POST /api/ask,
@@ -233,14 +234,14 @@ export function AskTwin() {
       )}
 
       <p className="mt-3 text-center text-[11px] leading-relaxed text-text-muted">
-        An AI double of Carlos, answering from what's published on this site. It
-        can be wrong, and this site doesn't store conversations. For anything
-        binding, write to{" "}
-        <a className="underline underline-offset-2" href={`mailto:${CONTACT}`}>
-          {CONTACT}
-        </a>
+        This AI answers from public material and can be wrong. This site doesn't
+        store text chats.{" "}
+        <Link className="underline underline-offset-2" href="/contact">
+          Contact Carlos
+        </Link>
         .
       </p>
+      <VoiceTwin />
     </div>
   );
 }
